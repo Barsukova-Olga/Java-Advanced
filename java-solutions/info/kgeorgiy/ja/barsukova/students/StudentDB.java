@@ -17,19 +17,6 @@ public class StudentDB implements StudentQuery {
             Comparator.comparing(Student::firstName).thenComparing(Student::lastName).thenComparing(Student::id);
 
 
-    private Stream<Student> makeStream (Collection<Student> students) {
-        return students.stream();
-    }
-
-    private <T> Stream<T> mapStudents(Stream<Student> studentStream, Function<Student, T> mapper) {
-        return studentStream.map(mapper);
-    }
-
-    private <T, R> R collectTo(Stream<T> stream, Collector<T, ?, R> collector) {
-        return stream.collect(collector);
-    }
-
-
     @Override
     public List<String> getFirstNames(List<Student> students) {
         return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toList());
@@ -57,10 +44,6 @@ public class StudentDB implements StudentQuery {
         return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toCollection(TreeSet::new));
     }
 
-    private Optional<Student> getMaxStudent(List<Student> students) {
-        return makeStream(students).max(Student::compareTo);
-    }
-
     @Override
     public String getMaxStudentFirstName(List<Student> students) {
         return getMaxStudent(students)
@@ -73,18 +56,11 @@ public class StudentDB implements StudentQuery {
         return collectTo(sortedBy(makeStream(students), Student::compareTo), Collectors.toList());
     }
 
-    private Stream<Student> sortedBy (Stream<Student> studentStream, Comparator<Student> comp) {
-        return studentStream.sorted(comp);
-    }
-
     @Override
     public List<Student> sortStudentsByName(Collection<Student> students) {
         return collectTo(sortedBy(makeStream(students), NAME_COMPARATOR), Collectors.toList());
     }
 
-    private Stream<Student> filterBy (Stream<Student> studentStream, Predicate<Student> filter) {
-        return studentStream.filter(filter);
-    }
 
     @Override
     public List<Student> findStudentsByFirstName(Collection<Student> students, String name) {
@@ -120,5 +96,30 @@ public class StudentDB implements StudentQuery {
 
     private Predicate<Student> getGroupPredicate(GroupName group) {
         return student -> student.groupName().equals(group);
+    }
+
+
+    private Stream<Student> makeStream (Collection<Student> students) {
+        return students.stream();
+    }
+
+    private <T> Stream<T> mapStudents(Stream<Student> studentStream, Function<Student, T> mapper) {
+        return studentStream.map(mapper);
+    }
+
+    private <T, R> R collectTo(Stream<T> stream, Collector<T, ?, R> collector) {
+        return stream.collect(collector);
+    }
+
+    private Stream<Student> sortedBy (Stream<Student> studentStream, Comparator<Student> comp) {
+        return studentStream.sorted(comp);
+    }
+
+    private Optional<Student> getMaxStudent(List<Student> students) {
+        return makeStream(students).max(Student::compareTo);
+    }
+
+    private Stream<Student> filterBy (Stream<Student> studentStream, Predicate<Student> filter) {
+        return studentStream.filter(filter);
     }
 }
