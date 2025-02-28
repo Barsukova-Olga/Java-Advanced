@@ -41,14 +41,14 @@ public class StudentDB implements StudentQuery {
 
     @Override
     public Set<String> getDistinctFirstNames(List<Student> students) {
-        return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toCollection(TreeSet::new));
+        return collectTo(mapStudents(sortedBy(makeStream(students), NAME_COMPARATOR), Student::firstName), Collectors.toSet());
     }
 
     @Override
     public String getMaxStudentFirstName(List<Student> students) {
         return getMaxStudent(students)
                 .map(Student::firstName)
-                .orElse(null);
+                .orElse("");
     }
 
     @Override
@@ -64,22 +64,22 @@ public class StudentDB implements StudentQuery {
 
     @Override
     public List<Student> findStudentsByFirstName(Collection<Student> students, String name) {
-        return collectTo(filterBy(makeStream(students), getFirstNamePredicate(name)), Collectors.toList());
+        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getFirstNamePredicate(name)), Collectors.toList());
     }
 
     @Override
     public List<Student> findStudentsByLastName(Collection<Student> students, String name) {
-        return collectTo(filterBy(makeStream(students), getLastNamePredicate(name)), Collectors.toList());
+        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getLastNamePredicate(name)), Collectors.toList());
     }
 
     @Override
     public List<Student> findStudentsByGroup(Collection<Student> students, GroupName group) {
-        return collectTo(filterBy(makeStream(students), getGroupPredicate(group)), Collectors.toList());
+        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getGroupPredicate(group)), Collectors.toList());
     }
 
     @Override
     public Map<String, String> findStudentNamesByGroup(Collection<Student> students, GroupName group) {
-        return collectTo(filterBy(makeStream(students), getGroupPredicate(group)), Collectors.toMap(Student::lastName, Student::firstName, BinaryOperator.minBy(String::compareTo)));
+        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getGroupPredicate(group)), Collectors.toMap(Student::lastName, Student::firstName, BinaryOperator.minBy(String::compareTo)));
     }
 
     private String getFullName(Student student) {
