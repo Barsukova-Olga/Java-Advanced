@@ -1,4 +1,4 @@
-package info.kgeorgiy.ja.barsukova.students;
+package info.kgeorgiy.ja.barsukova.student;
 
 import java.util.*;
 import java.util.function.BinaryOperator;
