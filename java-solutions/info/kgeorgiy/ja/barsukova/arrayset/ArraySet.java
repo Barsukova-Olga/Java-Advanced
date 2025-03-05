@@ -16,6 +16,7 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
     private final List<T> items;
     private final Comparator<? super T> comparator;
 
+    //NOTE -- можно выразить через другие конструкторы через this()
     public ArraySet() {
         this.items = Collections.unmodifiableList(new ArrayList<>());
         this.comparator = null;
@@ -57,6 +58,8 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
         return comparator;
     }
 
+    //NOTE -- плохой дизайн try, можно вынести comparator.compare в отдельную функцию и не копипастить
+    //NOTE -- unchecked cast тут не нужен, подумайте про использование Comparator.reversedOrder.reverse() для решения этой проблемы
     @SuppressWarnings("unchecked")
     @Override
     public SortedSet<T> subSet(T fromElement, T toElement) {
@@ -126,6 +129,7 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
         return insertIndex;
     }
 
+    //NOTE -- зачем лишнее
     public static void main(String[] args) {
         ArraySet<Integer> set = new ArraySet<>(List.of(-2077576366, -708491432), Comparator.naturalOrder());
         System.out.println(set.headSet(-2077576366));
