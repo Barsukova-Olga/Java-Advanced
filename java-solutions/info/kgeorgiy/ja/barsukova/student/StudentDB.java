@@ -1,5 +1,10 @@
 package info.kgeorgiy.ja.barsukova.student;
 
+import info.kgeorgiy.java.advanced.student.GroupName;
+import info.kgeorgiy.java.advanced.student.Student;
+import info.kgeorgiy.java.advanced.student.StudentQuery;
+
+
 import java.util.*;
 import java.util.function.BinaryOperator;
 import java.util.function.Function;
@@ -8,13 +13,12 @@ import java.util.stream.Collector;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import info.kgeorgiy.java.advanced.student.GroupName;
-import info.kgeorgiy.java.advanced.student.Student;
-import info.kgeorgiy.java.advanced.student.StudentQuery;
-
 public class StudentDB implements StudentQuery {
     private static final Comparator<Student> NAME_COMPARATOR =
-            Comparator.comparing(Student::firstName).thenComparing(Student::lastName).thenComparing(Student::id);
+            Comparator
+                    .comparing(Student::firstName)
+                    .thenComparing(Student::lastName)
+                    .thenComparing(Student::id);
 
 
     @Override
@@ -41,7 +45,7 @@ public class StudentDB implements StudentQuery {
 
     @Override
     public Set<String> getDistinctFirstNames(List<Student> students) {
-        return collectTo(mapStudents(sortedBy(makeStream(students), NAME_COMPARATOR), Student::firstName), Collectors.toSet());
+        return collectTo(mapStudents(sortedBy(makeStream(students), NAME_COMPARATOR), Student::firstName), Collectors.toCollection(TreeSet::new));
     }
 
     @Override
@@ -99,7 +103,7 @@ public class StudentDB implements StudentQuery {
     }
 
 
-    private Stream<Student> makeStream (Collection<Student> students) {
+    private Stream<Student> makeStream(Collection<Student> students) {
         return students.stream();
     }
 
@@ -111,7 +115,7 @@ public class StudentDB implements StudentQuery {
         return stream.collect(collector);
     }
 
-    private Stream<Student> sortedBy (Stream<Student> studentStream, Comparator<Student> comp) {
+    private Stream<Student> sortedBy(Stream<Student> studentStream, Comparator<Student> comp) {
         return studentStream.sorted(comp);
     }
 
@@ -119,7 +123,7 @@ public class StudentDB implements StudentQuery {
         return makeStream(students).max(Student::compareTo);
     }
 
-    private Stream<Student> filterBy (Stream<Student> studentStream, Predicate<Student> filter) {
+    private Stream<Student> filterBy(Stream<Student> studentStream, Predicate<Student> filter) {
         return studentStream.filter(filter);
     }
 }
