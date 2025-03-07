@@ -18,8 +18,7 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
 
     //NOTE -- можно выразить через другие конструкторы через this()
     public ArraySet() {
-        this.items = Collections.unmodifiableList(new ArrayList<>());
-        this.comparator = null;
+        this(Collections.unmodifiableList(new ArrayList<>()), null);
     }
 
     public ArraySet(Collection<? extends T> items) {
@@ -60,28 +59,30 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
 
     //NOTE -- плохой дизайн try, можно вынести comparator.compare в отдельную функцию и не копипастить
     //NOTE -- unchecked cast тут не нужен, подумайте про использование Comparator.reversedOrder.reverse() для решения этой проблемы
-    @SuppressWarnings("unchecked")
     @Override
     public SortedSet<T> subSet(T fromElement, T toElement) {
-        if (comparator != null) {
-            if (comparator.compare(fromElement, toElement) > 0) {
-                throw new IllegalArgumentException("fromElement must be less than toElement");
-            }
-        } else {
-            try {
-                Comparable<T> fromElementComparable = (Comparable<T>) fromElement;
-                if (fromElementComparable.compareTo(toElement) > 0) {
-                    throw new IllegalArgumentException("fromElement must be less than toElement");
-                }
-            } catch (ClassCastException ignored) {
 
-            }
-        }
+        validateBounds(fromElement, toElement);
 
         int insertIndexFrom = insertIndexSearch(fromElement);
         int insertIndexTo = insertIndexSearch(toElement);
         return new ArraySet<>(items.subList(insertIndexFrom, insertIndexTo), comparator);
     }
+
+
+    private void validateBounds(T fromElement, T toElement) {
+        if (comparator != null) {
+            if (comparator.compare(fromElement, toElement) > 0) {
+                throw new IllegalArgumentException("fromElement must be less than toElement");
+            }
+        } else {
+            if (comparator.reversed().compare(toElement, fromElement) > 0) {
+                throw new IllegalArgumentException("fromElement must be less than toElement");
+            }
+
+        }
+    }
+
 
     @Override
     public SortedSet<T> headSet(T toElement) {
@@ -127,11 +128,5 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
             insertIndex = -insertIndex - 1;
         }
         return insertIndex;
-    }
-
-    //NOTE -- зачем лишнее
-    public static void main(String[] args) {
-        ArraySet<Integer> set = new ArraySet<>(List.of(-2077576366, -708491432), Comparator.naturalOrder());
-        System.out.println(set.headSet(-2077576366));
     }
 }
