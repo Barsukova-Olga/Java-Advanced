@@ -23,6 +23,7 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
         this(Collections.unmodifiableList(new ArrayList<>()), null);
     }
 
+    //NOTE -- это касалось всех конструкторов
     public ArraySet(Collection<? extends T> items) {
         this.items = items
                 .stream()
