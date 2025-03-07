@@ -45,7 +45,7 @@ public class StudentDB implements StudentQuery {
 
     @Override
     public Set<String> getDistinctFirstNames(List<Student> students) {
-        return collectTo(mapStudents(sortedBy(makeStream(students), NAME_COMPARATOR), Student::firstName), Collectors.toCollection(TreeSet::new));
+        return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toCollection(TreeSet::new));
     }
 
     @Override
@@ -73,17 +73,17 @@ public class StudentDB implements StudentQuery {
 
     @Override
     public List<Student> findStudentsByLastName(Collection<Student> students, String name) {
-        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getLastNamePredicate(name)), Collectors.toList());
+        return collectTo(sortedBy(filterBy(makeStream(students), getLastNamePredicate(name)), NAME_COMPARATOR), Collectors.toList());
     }
 
     @Override
     public List<Student> findStudentsByGroup(Collection<Student> students, GroupName group) {
-        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getGroupPredicate(group)), Collectors.toList());
+        return collectTo(sortedBy(filterBy(makeStream(students), getGroupPredicate(group)), NAME_COMPARATOR), Collectors.toList());
     }
 
     @Override
     public Map<String, String> findStudentNamesByGroup(Collection<Student> students, GroupName group) {
-        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getGroupPredicate(group)), Collectors.toMap(Student::lastName, Student::firstName, BinaryOperator.minBy(String::compareTo)));
+        return collectTo(sortedBy(filterBy(makeStream(students), getGroupPredicate(group)), NAME_COMPARATOR), Collectors.toMap(Student::lastName, Student::firstName, BinaryOperator.minBy(String::compareTo)));
     }
 
     private String getFullName(Student student) {
