@@ -12,6 +12,8 @@ import java.util.SortedSet;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+import static java.util.Comparator.naturalOrder;
+
 public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
     private final List<T> items;
     private final Comparator<? super T> comparator;
@@ -76,7 +78,8 @@ public class ArraySet<T> extends AbstractSet<T> implements SortedSet<T> {
                 throw new IllegalArgumentException("fromElement must be less than toElement");
             }
         } else {
-            if (comparator.reversed().compare(toElement, fromElement) > 0) {
+
+            if (Collections.reverseOrder().compare(toElement, fromElement) > 0) {
                 throw new IllegalArgumentException("fromElement must be less than toElement");
             }
 
