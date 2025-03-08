@@ -21,6 +21,7 @@ public class StudentDB implements StudentQuery {
                     .thenComparing(Student::id);
 
 
+    // :NOTE: вынести функцию которая принимает только Student::firstName
     @Override
     public List<String> getFirstNames(List<Student> students) {
         return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toList());
@@ -55,6 +56,7 @@ public class StudentDB implements StudentQuery {
                 .orElse("");
     }
 
+    // :NOTE: аналогично
     @Override
     public List<Student> sortStudentsById(Collection<Student> students) {
         return collectTo(sortedBy(makeStream(students), Student::compareTo), Collectors.toList());
