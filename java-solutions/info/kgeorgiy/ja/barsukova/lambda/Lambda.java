@@ -5,7 +5,8 @@ import info.kgeorgiy.java.advanced.lambda.Trees;
 
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.stream.*;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 import static java.util.stream.Collectors.collectingAndThen;
 import static java.util.stream.Collectors.reducing;
@@ -49,7 +50,7 @@ public class Lambda implements EasyLambda {
                 list -> {
                     int size = list.size();
                     if (size == 0) {
-                        return Optional.<T>empty();
+                        return Optional.empty();
                     }
                     return Optional.of(list.get(size / 2));
                 }
@@ -64,8 +65,10 @@ public class Lambda implements EasyLambda {
                         return "";
 
                     int minLength = Math.min(s1.length(), s2.length());
-                    int i;
-                    for (i = 0; i < minLength && s1.charAt(i) == s2.charAt(i); i++);
+                    int i = 0;
+                    while (i < minLength && s1.charAt(i) == s2.charAt(i)) {
+                        i++;
+                    }
 
                     return s1.subSequence(0, i);
                 }),
@@ -73,6 +76,7 @@ public class Lambda implements EasyLambda {
         );
     }
 
+    // :NOTE: дублирование кода
     @Override
     public Collector<CharSequence, ?, String> commonSuffix() {
         return collectingAndThen(
@@ -81,8 +85,10 @@ public class Lambda implements EasyLambda {
                         return "";
 
                     int minLength = Math.min(s1.length(), s2.length());
-                    int i;
-                    for (i = 0; i < minLength && s1.charAt(s1.length() - 1 - i) == s2.charAt(s2.length() - 1 - i); i++);
+                    int i = 0;
+                    while (i < minLength && s1.charAt(s1.length() - 1 - i) == s2.charAt(s2.length() - 1 - i)) {
+                        i++;
+                    }
                     return s1.subSequence(s1.length() - i, s1.length());
                 }),
                 s -> s.map(Objects::toString).orElse("")
@@ -120,10 +126,10 @@ public class Lambda implements EasyLambda {
             }
             Trees.Binary<T> node = stack.pop();
             if (node instanceof Trees.Leaf<T> leaf) {
-                return new BinaryTreeSpliterator<T>(leaf);
+                return new BinaryTreeSpliterator<>(leaf);
             } else if (node instanceof Trees.Binary.Branch<T>(Trees.Binary<T> left, Trees.Binary<T> right)) {
                 stack.push(right);
-                return new BinaryTreeSpliterator<T>(left);
+                return new BinaryTreeSpliterator<>(left);
             }
             return null;
         }
@@ -131,10 +137,10 @@ public class Lambda implements EasyLambda {
         @Override
         public long estimateSize() {
             long size = 0;
-            if  (!stack.isEmpty()) {
-            for (Trees.Binary<T> node : stack) {
-                size += nodeSize(node);
-            }
+            if (!stack.isEmpty()) {
+                for (Trees.Binary<T> node : stack) {
+                    size += nodeSize(node);
+                }
                 return size;
             } else {
                 return Long.MAX_VALUE;
@@ -156,10 +162,9 @@ public class Lambda implements EasyLambda {
 
         @Override
         public int characteristics() {
-            return ORDERED | IMMUTABLE ; // SIZED
+            return ORDERED | IMMUTABLE; // SIZED
         }
     }
-
 
 
     static class BinaryTreeWithSizeSpliterator<T> implements Spliterator<T> {
@@ -200,11 +205,11 @@ public class Lambda implements EasyLambda {
             }
             Trees.SizedBinary<T> node = stack.pop();
             if (node instanceof Trees.Leaf<T> leaf) {
-                return new BinaryTreeSpliterator<T>(leaf);
+                return new BinaryTreeSpliterator<>(leaf);
             } else if (node instanceof Trees.SizedBinary.Branch<T> branch) {
                 if (branch.right() != null) stack.push(branch.right());
                 size = size / 2;
-                return new BinaryTreeWithSizeSpliterator<T>(branch.left());
+                return new BinaryTreeWithSizeSpliterator<>(branch.left());
             }
             return null;
         }
@@ -271,7 +276,7 @@ public class Lambda implements EasyLambda {
         @Override
         public long estimateSize() {
             long size = 0;
-            if  (!stack.isEmpty()) {
+            if (!stack.isEmpty()) {
                 for (Trees.Nary<T> node : stack) {
                     size += nodeSize(node);
                 }
