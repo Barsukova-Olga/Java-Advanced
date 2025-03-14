@@ -20,9 +20,9 @@ public class Implementor implements Impler {
         if(token.isPrimitive()) {
             throw new ImplerException("Primitive can't be implemented");
         }
-//        if (Modifier.isFinal(token.getModifiers())) {
-//            throw new ImplerException("Final class can't be implemented");
-//        }
+        if (Modifier.isFinal(token.getModifiers())) {
+            throw new ImplerException("Final class can't be implemented");
+        }
 
         if(Modifier.isPrivate(token.getModifiers())) {
             throw new ImplerException("Private class can't be implemented");
