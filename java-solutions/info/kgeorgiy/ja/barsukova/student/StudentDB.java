@@ -22,25 +22,28 @@ public class StudentDB implements StudentQuery {
 
 
     // :NOTE: вынести функцию которая принимает только Student::firstName
+
+    private <T> List<T> extractData(List<Student> students, Function<Student, T> mapper) {
+        return collectTo(mapStudents(makeStream(students), mapper), Collectors.toList());
+    }
     @Override
     public List<String> getFirstNames(List<Student> students) {
-        return collectTo(mapStudents(makeStream(students), Student::firstName), Collectors.toList());
+        return extractData(students, Student::firstName);
     }
 
     @Override
     public List<String> getLastNames(List<Student> students) {
-        return collectTo(mapStudents(makeStream(students), Student::lastName), Collectors.toList());
+        return extractData(students, Student::lastName);
     }
 
     @Override
     public List<GroupName> getGroupNames(List<Student> students) {
-        return collectTo(mapStudents(makeStream(students), Student::groupName), Collectors.toList());
-
+        return extractData(students, Student::groupName);
     }
 
     @Override
     public List<String> getFullNames(List<Student> students) {
-        return collectTo(mapStudents(makeStream(students), this::getFullName), Collectors.toList());
+        return extractData(students, this::getFullName);
 
     }
 
@@ -57,30 +60,35 @@ public class StudentDB implements StudentQuery {
     }
 
     // :NOTE: аналогично
-    @Override
+    private List<Student> sortStudents(Collection<Student> students, Comparator<Student> comparator) {
+        return collectTo(sortedBy(makeStream(students), comparator), Collectors.toList());
+    }
+        @Override
     public List<Student> sortStudentsById(Collection<Student> students) {
-        return collectTo(sortedBy(makeStream(students), Student::compareTo), Collectors.toList());
+        return sortStudents(students, Student::compareTo);
     }
 
     @Override
     public List<Student> sortStudentsByName(Collection<Student> students) {
-        return collectTo(sortedBy(makeStream(students), NAME_COMPARATOR), Collectors.toList());
+        return sortStudents(students, NAME_COMPARATOR);    }
+
+    private List<Student> findAndSortStudents(Collection<Student> students, Predicate<Student> predicate) {
+        return collectTo(sortedBy(filterBy(makeStream(students), predicate), NAME_COMPARATOR), Collectors.toList());
     }
 
-
-    @Override
+        @Override
     public List<Student> findStudentsByFirstName(Collection<Student> students, String name) {
-        return collectTo(filterBy(sortedBy(makeStream(students), NAME_COMPARATOR), getFirstNamePredicate(name)), Collectors.toList());
-    }
+        return findAndSortStudents(students, getFirstNamePredicate(name));
+     }
 
     @Override
     public List<Student> findStudentsByLastName(Collection<Student> students, String name) {
-        return collectTo(sortedBy(filterBy(makeStream(students), getLastNamePredicate(name)), NAME_COMPARATOR), Collectors.toList());
+        return findAndSortStudents(students, getLastNamePredicate(name));
     }
 
     @Override
     public List<Student> findStudentsByGroup(Collection<Student> students, GroupName group) {
-        return collectTo(sortedBy(filterBy(makeStream(students), getGroupPredicate(group)), NAME_COMPARATOR), Collectors.toList());
+        return findAndSortStudents(students, getGroupPredicate(group));
     }
 
     @Override
