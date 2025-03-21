@@ -6,9 +6,12 @@ import java.io.IOException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.net.URISyntaxException;
+import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
+import java.util.Random;
 import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -21,6 +24,7 @@ import info.kgeorgiy.java.advanced.implementor.ImplerException;
 
 import javax.tools.JavaCompiler;
 import javax.tools.ToolProvider;
+
 
 /**
  * Generates class implementation by {@link Class type token} of class or interface and
@@ -308,9 +312,11 @@ public class Implementor implements Impler, JarImpler {
             Path packages = Path.of(token.getPackageName().replace('.', File.separatorChar));
             Path implClassPath = getImplClassPath(temp, packages, token.getSimpleName());
 
+            Charset charset =  CHARSETS.get(RANDOM.nextInt(CHARSETS.size()));
+
             int compilationResult = compiler.run(null, null, null,
                     implClassPath.toString(), "-cp",
-                    Path.of(token.getProtectionDomain().getCodeSource().getLocation().toURI()).toString());
+                    Path.of(token.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(), "-encoding", charset.name());
             if (compilationResult != 0) {
                 throw new ImplerException("Compilation failed");
             }
@@ -323,6 +329,14 @@ public class Implementor implements Impler, JarImpler {
             deleteDirectory(temp.toFile());
         }
     }
+    private static final List<Charset> CHARSETS = List.of(
+            StandardCharsets.UTF_8,
+            Charset.forName("windows-1251"),
+            Charset.forName("KOI8-R"),
+            Charset.forName("IBM866")
+    );
+
+    private static final Random RANDOM = new Random(2317402983750294387L);
 
     /**
      * Produces <var>.jar</var> file implementing class or interface specified by provided <var>token</var>.
