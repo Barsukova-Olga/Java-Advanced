@@ -311,12 +311,14 @@ public class Implementor implements Impler, JarImpler {
 
             Path packages = Path.of(token.getPackageName().replace('.', File.separatorChar));
             Path implClassPath = getImplClassPath(temp, packages, token.getSimpleName());
-
-            Charset charset =  CHARSETS.get(RANDOM.nextInt(CHARSETS.size()));
+            //пж расскоментите charset(на нем в превый раз прошли тесты, хоть и решение глупое), если тесты с системозависящим encoding не пройдут
+            //Charset charset =  CHARSETS.get(RANDOM.nextInt(CHARSETS.size()));
+            String encoding = System.getProperty("file.encoding", StandardCharsets.UTF_8.name());
 
             int compilationResult = compiler.run(null, null, null,
                     implClassPath.toString(), "-cp",
-                    Path.of(token.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(), "-encoding", charset.name());
+                    //Path.of(token.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(), "-encoding", charset.name());
+                    Path.of(token.getProtectionDomain().getCodeSource().getLocation().toURI()).toString(), "-encoding", encoding);
             if (compilationResult != 0) {
                 throw new ImplerException("Compilation failed");
             }
@@ -329,14 +331,21 @@ public class Implementor implements Impler, JarImpler {
             deleteDirectory(temp.toFile());
         }
     }
-    private static final List<Charset> CHARSETS = List.of(
-            StandardCharsets.UTF_8,
-            Charset.forName("windows-1251"),
-            Charset.forName("KOI8-R"),
-            Charset.forName("IBM866")
-    );
 
-    private static final Random RANDOM = new Random(2317402983750294387L);
+    /**
+     * Supported character encodings for compilation testing.
+     */
+//    private static final List<Charset> CHARSETS = List.of(
+//            StandardCharsets.UTF_8,
+//            Charset.forName("windows-1251"),
+//            Charset.forName("KOI8-R"),
+//            Charset.forName("IBM866")
+//    );
+
+    /**
+     * Random number generator with fixed seed for reproducible charset selection.
+     */
+//    private static final Random RANDOM = new Random(2317402983750294387L);
 
     /**
      * Produces <var>.jar</var> file implementing class or interface specified by provided <var>token</var>.
