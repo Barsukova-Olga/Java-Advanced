@@ -3,9 +3,10 @@ package info.kgeorgiy.ja.barsukova.iterative;
 import info.kgeorgiy.java.advanced.iterative.ScalarIP;
 import info.kgeorgiy.java.advanced.mapper.ParallelMapper;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
-
 
 
 public class IterativeParallelism implements ScalarIP {
@@ -23,6 +24,7 @@ public class IterativeParallelism implements ScalarIP {
     private interface Task<T> {
         T compute(int threadIndex, int totalThreads);
     }
+
     private <T> Thread[] startTherds(int threads, List<T> results, Task<T> task) {
         Thread[] workers = new Thread[threads];
         for (int i = 0; i < threads; i++) {
@@ -49,27 +51,24 @@ public class IterativeParallelism implements ScalarIP {
                 worker.join();
             }
             return results;
-        }
-        else {
-                List<Integer> theard_index = new ArrayList<>();
-                for (int i = 0; i < threads; i++) {
-                    theard_index.add(i);
-                }
-                return mapper.map(i -> task.compute(i, threads), theard_index);
+        } else {
+            List<Integer> theard_index = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                theard_index.add(i);
             }
+            return mapper.map(i -> task.compute(i, threads), theard_index);
+        }
     }
 
     /**
      * Returns index of the first maximum.
      *
-     * @param threads number of concurrent threads.
-     * @param values values to find maximum in.
+     * @param threads    number of concurrent threads.
+     * @param values     values to find maximum in.
      * @param comparator value comparator.
-     * @param <T> value type.
-     *
+     * @param <T>        value type.
      * @return index of the first maximum in given values.
-     *
-     * @throws InterruptedException if executing thread was interrupted.
+     * @throws InterruptedException             if executing thread was interrupted.
      * @throws java.util.NoSuchElementException if no values are given.
      */
     @Override
@@ -77,8 +76,10 @@ public class IterativeParallelism implements ScalarIP {
         if (values.isEmpty()) {
             throw new IllegalArgumentException("List is empty");
         }
+        // :NOTE: copy-paste
         List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
             int argMax = -1;
+            // :NOTE: неравномерное распределение заданий
             for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
                 int index = j * totalThreads + threadIndex;
                 if (argMax == -1 || comparator.compare(values.get(argMax), values.get(index)) < 0) {
@@ -109,14 +110,12 @@ public class IterativeParallelism implements ScalarIP {
     /**
      * Returns index of the first minimum.
      *
-     * @param threads number of concurrent threads.
-     * @param values values to find minimum in.
+     * @param threads    number of concurrent threads.
+     * @param values     values to find minimum in.
      * @param comparator value comparator.
-     * @param <T> value type.
-     *
+     * @param <T>        value type.
      * @return index of the first minimum in given values.
-     *
-     * @throws InterruptedException if executing thread was interrupted.
+     * @throws InterruptedException             if executing thread was interrupted.
      * @throws java.util.NoSuchElementException if no values are given.
      */
     @Override
@@ -220,13 +219,11 @@ public class IterativeParallelism implements ScalarIP {
     /**
      * Returns sum of the indices of the values satisfying a predicate.
      *
-     * @param threads number of concurrent threads.
-     * @param values values to test.
+     * @param threads   number of concurrent threads.
+     * @param values    values to test.
      * @param predicate test predicate.
-     * @param <T> value type.
-     *
+     * @param <T>       value type.
      * @return sum of the indices of values satisfying the predicate.
-     *
      * @throws InterruptedException if executing thread was interrupted.
      */
     @Override
