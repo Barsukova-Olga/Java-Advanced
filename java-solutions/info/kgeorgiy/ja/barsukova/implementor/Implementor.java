@@ -309,8 +309,10 @@ public class Implementor implements Impler, JarImpler {
                 throw new ImplerException("Compiler not found");
             }
 
+
             Path packages = Path.of(token.getPackageName().replace('.', File.separatorChar));
             Path implClassPath = getImplClassPath(temp, packages, token.getSimpleName());
+            // :NOTE: ????
             //пж расскоментите charset(на нем в превый раз прошли тесты, хоть и решение глупое), если тесты с системозависящим encoding не пройдут
             //Charset charset =  CHARSETS.get(RANDOM.nextInt(CHARSETS.size()));
             String encoding = System.getProperty("file.encoding", StandardCharsets.UTF_8.name());
