@@ -131,6 +131,7 @@ public class ParallelMapperImpl implements ParallelMapper {
             try {
                 thread.join();
             } catch (InterruptedException e) {
+                // :NOTE: thred в такой реализации будет не заджойнен и превратится в зомби - тред
                 Thread.currentThread().interrupt();
             }
         }
