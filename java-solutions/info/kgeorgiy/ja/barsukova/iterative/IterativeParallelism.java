@@ -74,10 +74,19 @@ public class IterativeParallelism implements ScalarIP {
     @Override
     public <T> int argMax(int threads, List<T> values, Comparator<? super T> comparator) throws InterruptedException {
         return argExtreme(threads, values, comparator, true);
-
-
     }
 
+    /**
+     * Returns index of the first minimum.
+     *
+     * @param threads    number of concurrent threads.
+     * @param values     values to find minimum in.
+     * @param comparator value comparator.
+     * @param <T>        value type.
+     * @return index of the first minimum in given values.
+     * @throws InterruptedException             if executing thread was interrupted.
+     * @throws java.util.NoSuchElementException if no values are given.
+     */
     @Override
     public <T> int argMin(int threads, List<T> values, Comparator<? super T> comparator) throws InterruptedException {
         return argExtreme(threads, values, comparator, false);
@@ -93,20 +102,20 @@ public class IterativeParallelism implements ScalarIP {
     }
 
     private <T> int argExtreme(int threads, List<T> values, Comparator<? super T> comparator, boolean isMax) throws InterruptedException {
+
+        int chunkSize = (values.size() + threads - 1) / threads;
         if (values.isEmpty()) {
             throw new IllegalArgumentException("List is empty");
         }
         // :NOTE: copy-paste
         List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
             int argExtreme = -1;
-            // :NOTE: неравномерное распределение заданий 0 1 2 3 4 5  6 7 8 9 k =
-            // 0 3 6 9
-            // 1 4 7
-            // 2 5 8
-            for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
-                int index = j * totalThreads + threadIndex;
-                if (argExtreme == -1 || compareArgs(values.get(argExtreme), values.get(index), comparator, isMax) == 1) {
-                    argExtreme = index;
+            // :NOTE: неравномерное распределение заданий
+            int start = threadIndex * chunkSize;
+            int end = Math.min(start + chunkSize, values.size());
+            for (int j = start; j < end; j++) {
+                if (argExtreme == -1 || compareArgs(values.get(argExtreme), values.get(j), comparator, isMax) == 1) {
+                    argExtreme = j;
                 }
             }
             return argExtreme;
@@ -127,18 +136,6 @@ public class IterativeParallelism implements ScalarIP {
 
     }
 
-    /**
-     * Returns index of the first minimum.
-     *
-     * @param threads    number of concurrent threads.
-     * @param values     values to find minimum in.
-     * @param comparator value comparator.
-     * @param <T>        value type.
-     * @return index of the first minimum in given values.
-     * @throws InterruptedException             if executing thread was interrupted.
-     * @throws java.util.NoSuchElementException if no values are given.
-     */
-
 
     /**
      * Returns the index of the first value satisfying a predicate.
@@ -152,11 +149,13 @@ public class IterativeParallelism implements ScalarIP {
      */
     @Override
     public <T> int indexOf(int threads, List<T> values, Predicate<? super T> predicate) throws InterruptedException {
+        int chunkSize = (values.size() + threads - 1) / threads;
         List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
-            for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
-                int index = j * totalThreads + threadIndex;
-                if (predicate.test(values.get(index))) {
-                    return index;
+            int start = threadIndex * chunkSize;
+            int end = Math.min(start + chunkSize, values.size());
+            for (int j = start; j < end; j++) {
+                if (predicate.test(values.get(j))) {
+                    return j;
                 }
             }
             return -1;
@@ -185,12 +184,14 @@ public class IterativeParallelism implements ScalarIP {
      */
     @Override
     public <T> int lastIndexOf(int threads, List<T> values, Predicate<? super T> predicate) throws InterruptedException {
+        int chunkSize = (values.size() + threads - 1) / threads;
         List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
             int lastIndex = -1;
-            for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
-                int index = j * totalThreads + threadIndex;
-                if (predicate.test(values.get(index))) {
-                    lastIndex = index;
+            int start = threadIndex * chunkSize;
+            int end = Math.min(start + chunkSize, values.size());
+            for (int j = start; j < end; j++) {
+                if (predicate.test(values.get(j))) {
+                    lastIndex = j;
                 }
             }
             return lastIndex;
@@ -219,12 +220,14 @@ public class IterativeParallelism implements ScalarIP {
      */
     @Override
     public <T> long sumIndices(int threads, List<? extends T> values, Predicate<? super T> predicate) throws InterruptedException {
+        int chunkSize = (values.size() + threads - 1) / threads;
         List<Long> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
             long sum = 0;
-            for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
-                int index = j * totalThreads + threadIndex;
-                if (predicate.test(values.get(index))) {
-                    sum += index;
+            int start = threadIndex * chunkSize;
+            int end = Math.min(start + chunkSize, values.size());
+            for (int j = start; j < end; j++) {
+                if (predicate.test(values.get(j))) {
+                    sum += j;
                 }
             }
             return sum;
