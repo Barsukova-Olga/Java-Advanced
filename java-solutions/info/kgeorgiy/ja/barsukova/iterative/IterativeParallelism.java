@@ -73,37 +73,57 @@ public class IterativeParallelism implements ScalarIP {
      */
     @Override
     public <T> int argMax(int threads, List<T> values, Comparator<? super T> comparator) throws InterruptedException {
+        return argExtreme(threads, values, comparator, true);
+
+
+    }
+
+    @Override
+    public <T> int argMin(int threads, List<T> values, Comparator<? super T> comparator) throws InterruptedException {
+        return argExtreme(threads, values, comparator, false);
+    }
+
+    private <T> int compareArgs(T argExtreme, T current, Comparator<? super T> comparator, boolean isMax) {
+        if (isMax && (comparator.compare(argExtreme, current) < 0) || (!isMax && (comparator.compare(argExtreme, current) > 0))) {
+            return 1;
+        } else if (comparator.compare(argExtreme, current) == 0) {
+            return 0;
+        }
+        return -1;
+    }
+
+    private <T> int argExtreme(int threads, List<T> values, Comparator<? super T> comparator, boolean isMax) throws InterruptedException {
         if (values.isEmpty()) {
             throw new IllegalArgumentException("List is empty");
         }
         // :NOTE: copy-paste
         List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
-            int argMax = -1;
-            // :NOTE: неравномерное распределение заданий
+            int argExtreme = -1;
+            // :NOTE: неравномерное распределение заданий 0 1 2 3 4 5  6 7 8 9 k =
+            // 0 3 6 9
+            // 1 4 7
+            // 2 5 8
             for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
                 int index = j * totalThreads + threadIndex;
-                if (argMax == -1 || comparator.compare(values.get(argMax), values.get(index)) < 0) {
-                    argMax = index;
+                if (argExtreme == -1 || compareArgs(values.get(argExtreme), values.get(index), comparator, isMax) == 1) {
+                    argExtreme = index;
                 }
             }
-            return argMax;
+            return argExtreme;
         });
 
-        int argMax = -1;
+        int argExtreme = -1;
         int comp;
         for (int result : results) {
             if (result == -1) {
                 continue;
             }
-            if (argMax == -1 ||
-                    (comp = comparator.compare(values.get(argMax), values.get(result))) < 0 ||
-                    comp == 0 && argMax > result
-            ) {
-                argMax = result;
+            if (argExtreme == -1 ||
+                    ((comp = (compareArgs(values.get(argExtreme), values.get(result), comparator, isMax))) == 1 || comp == 0 && argExtreme > result)) {
+                argExtreme = result;
             }
         }
-        return argMax;
-
+        return argExtreme;
 
     }
 
@@ -118,36 +138,7 @@ public class IterativeParallelism implements ScalarIP {
      * @throws InterruptedException             if executing thread was interrupted.
      * @throws java.util.NoSuchElementException if no values are given.
      */
-    @Override
-    public <T> int argMin(int threads, List<T> values, Comparator<? super T> comparator) throws InterruptedException {
 
-        if (values.isEmpty()) {
-            throw new IllegalArgumentException("List is empty");
-        }
-        List<Integer> results = parallelExecute(threads, (threadIndex, totalThreads) -> {
-            int argMin = -1;
-            for (int j = 0; j * totalThreads + threadIndex < values.size(); j++) {
-                int index = j * totalThreads + threadIndex;
-                if (argMin == -1 || comparator.compare(values.get(argMin), values.get(index)) > 0) {
-                    argMin = index;
-                }
-            }
-            return argMin;
-        });
-
-        int argMin = -1;
-        int comp;
-        for (int result : results) {
-            if (result == -1) {
-                continue;
-            }
-            if (argMin == -1 || (comp = comparator.compare(values.get(argMin), values.get(result))) > 0 ||
-                    comp == 0 && argMin > result) {
-                argMin = result;
-            }
-        }
-        return argMin;
-    }
 
     /**
      * Returns the index of the first value satisfying a predicate.
