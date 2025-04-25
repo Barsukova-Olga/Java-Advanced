@@ -34,6 +34,8 @@ public class ParallelMapperImpl implements ParallelMapper {
             };
             tasks.add(task);
         }
+
+
     }
 
     private static class SyncdList<T> {
@@ -126,14 +128,21 @@ public class ParallelMapperImpl implements ParallelMapper {
         for (Thread thread : threads) {
             thread.interrupt();
         }
+
+        boolean flag_join =  false;
         for (Thread thread : threads) {
-            thread.interrupt();
-            try {
-                thread.join();
-            } catch (InterruptedException e) {
-                // :NOTE: thred в такой реализации будет не заджойнен и превратится в зомби - тред
-                Thread.currentThread().interrupt();
+            while (true) {
+                try {
+                    thread.join();
+                    break;
+                } catch (InterruptedException e) {
+                    flag_join =  true;
+                }
             }
         }
+        if (flag_join) {
+            Thread.currentThread().interrupt();
+        }
     }
+
 }
