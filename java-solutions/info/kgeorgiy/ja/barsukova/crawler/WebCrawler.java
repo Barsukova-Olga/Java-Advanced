@@ -68,7 +68,6 @@ public class WebCrawler implements NewCrawler {
                     try {
                         Document doc = downloader.download(url);
                         result.add(url);
-
                         if (depth < depthMax) {
                             phaser.register();
                             extractors.submit(() -> {
@@ -113,11 +112,13 @@ public class WebCrawler implements NewCrawler {
 
     @Override
     public void close() {
+        //note -- use close()
         downloaders.shutdownNow();
         extractors.shutdownNow();
     }
 
     public static void main(String[] args) {
+        //note -- забыли еще условия (напр., слишком мало аргументов)
         if (args == null || args.length != 5) {
             System.err.println("Usage:\njava WebCrawler url [depth [downloads [extractors [perHost]]]]");
             return;
