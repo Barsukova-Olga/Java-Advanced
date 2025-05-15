@@ -80,6 +80,10 @@ public class HelloUDPServer implements HelloServer {
     @Override
     public void close() {
         socket.close();
+        // NOTE:
+        // метод close не дожидается окончания потоков.
+        // https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ExecutorService.html - тут туторил как правильно шатдаунить
+        // в новых java есть shutdownNow()
         receivers.close();
         workers.close();
     }
