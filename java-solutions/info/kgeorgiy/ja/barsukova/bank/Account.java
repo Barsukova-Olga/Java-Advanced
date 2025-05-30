@@ -12,5 +12,6 @@ public interface Account extends Remote {
     /** Sets amount of money in the account. */
     void setAmount(int amount) throws RemoteException;
 
+    /** Change amount of money in the account. */
     int changeAmount(int diff) throws RemoteException;
 }
